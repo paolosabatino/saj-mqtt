@@ -166,7 +166,7 @@ class FixBatteryDrain(object):
                 if new_duration is not None:
                     duration = new_duration
 
-            except TimeoutError as e:
+            except (TimeoutError, Exception) as e:
                 logging.error(e,)
                 duration = FixBatteryDrain.NORMAL_CYCLE_DURATION
 
