@@ -23,17 +23,21 @@ class SajModbusTcp(object):
     # Default slave address
     SLAVE_ADDRESS = 0x1
 
-    def __init__(self, ip_address: str, port: int, timeout:float = 3, retries: int = 3, retries_delay: float = 1):
+    def __init__(self, ip_address: str, port: int, timeout:float = 3, retries: int = 3, retries_delay: float = 1, lazy_connect: bool = False):
 
         self.ip_address = ip_address
         self.port = int(port)
         self.timeout = timeout
         self.retries = retries
         self.retries_delay = retries_delay
+        self.lazy_connect = lazy_connect
 
         self.client = ModbusTcpClient(host=self.ip_address, port=self.port, timeout=self.timeout, retries=1)
 
     def connect(self):
+
+        if self.lazy_connect:
+            return
 
         logging.debug("connecting to %s:%d" % (self.ip_address, self.port))
 
@@ -73,7 +77,22 @@ class SajModbusTcp(object):
 
                 try:
 
-                    response = self.client.read_holding_registers(address=start, count=amount)
+                    if self.lazy_connect:
+                        self.client.connect()
+
+                    try:
+
+                        response = self.client.read_holding_registers(address=start, count=amount)
+
+                        if self.lazy_connect:
+                            self.client.close()
+
+                    except Exception as e:
+
+                        if self.lazy_connect:
+                            self.client.close()
+
+                        raise e
 
                     if response.isError() is False:
                         break
@@ -139,7 +158,22 @@ class SajModbusTcp(object):
 
             try:
 
-                response = self.client.write_register(register, value)
+                if self.lazy_connect:
+                    self.client.connect()
+
+                try:
+
+                    response = self.client.write_register(register, value)
+
+                    if self.lazy_connect:
+                        self.client.close()
+
+                except Exception as e:
+
+                    if self.lazy_connect:
+                        self.client.close()
+
+                    raise e
 
                 if response.isError() is False:
                     break

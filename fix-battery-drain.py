@@ -214,7 +214,7 @@ try:
         server_ip, server_port = argv[2].split(":")
 
         from sajmodbustcp import SajModbusTcp
-        inverter = SajModbusTcp(server_ip, server_port)
+        inverter = SajModbusTcp(server_ip, int(server_port), lazy_connect=True)
 
 except ValueError:
     print_usage()
